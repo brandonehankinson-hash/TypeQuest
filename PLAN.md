@@ -2,6 +2,8 @@
 
 13 December 2026 · Live version: https://claude.ai/artifact/HgCY9yVvNXT1WS7Nq31i6B
 
+Progress is tracked in [PROGRESS.md](PROGRESS.md): which step we're on, a session log, decisions, and failures and fixes.
+
 ## Purpose and ground rules
 
 We will rebuild Type Quest from scratch in 9 iterations. The finished game will match the example in `NEA PROJECT/TypeQuest`, but the code will be simple enough to explain line by line in the write-up. Each step names the files to create, the classes and functions to stub out, the tests to write and the evidence to paste into the Word report.
