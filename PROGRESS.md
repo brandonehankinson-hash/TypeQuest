@@ -7,9 +7,9 @@ The full plan for each step is in [PLAN.md](PLAN.md).
 
 | | |
 | --- | --- |
-| **Current step** | 0.4 – First commit: `Iteration 0 - project setup and assets` |
-| **Status** | Coding |
-| **Next step** | 2.1 – `config.py` |
+| **Current step** | 2.1 – `config.py` |
+| **Status** | Not started |
+| **Next step** | 2.2 – `core/screen.py`, `core/game.py`, `main.py` (empty window opens) |
 | **Last updated** | 2026-12-14 |
 | **Testing** | Manual only – see `docs/regression_checklist.md` |
 
@@ -21,7 +21,7 @@ Newest first. One row per working session.
 
 | Date | PC | Steps worked on | What happened / notes |
 | --- | --- | --- | --- |
-| 2026-12-14 | – | 0.1, 0.2 | Folders, `.gitignore`, `requirements.txt`, venv made. Assets and content files copied (checked). Two 0.1 fixes found and fixed (see Failures). 0.1 done. 0.3 done: report sections 1–1.5 and 2 written (new document). |
+| 2026-12-14 | – | 0.1, 0.2 | Folders, `.gitignore`, `requirements.txt`, venv made. Assets and content files copied (checked). Two 0.1 fixes found and fixed (see Failures). 0.1 done. 0.3 done: report sections 1–1.5 and 2 written (new document). 0.4 committed and pushed (b18d5cd). Still to tidy in the next commit: old example .docx still tracked; `docs/`, `data/`, `evidence/` empty so not in Git. Started 2.1. |
 | 2026-12-13 | – | Planning | PLAN.md and PROGRESS.md created |
 
 ## Step checklist
@@ -32,7 +32,7 @@ Tick a step only when its code works and its manual tests pass. Tick the "Report
 - [x] 0.1 Folders, `.gitignore`, `requirements.txt`, venv, `pip install pygame`
 - [x] 0.2 Copy assets and `content.py` / `trivia_content.py`
 - [x] 0.3 Report sections 1.1–1.5 and 2
-- [ ] 0.4 Commit: `Iteration 0 - project setup and assets`
+- [x] 0.4 Commit: `Iteration 0 - project setup and assets`
 
 ### Iteration 2 – Structure, login, loading screen
 - [ ] 2.1 `config.py`
