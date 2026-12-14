@@ -1,0 +1,4 @@
+__pycache__/
+data/*.db
+data/error_log.txt
+venv/

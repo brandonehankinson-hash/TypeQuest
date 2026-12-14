@@ -13,13 +13,13 @@ We will rebuild Type Quest from scratch in 9 iterations. The finished game will 
 1. I describe the next step: which files to create, what each class and function does, its parameters and what it returns.
 2. You create the stubs (`pass` bodies plus a docstring).
 3. You fill them in yourself, or ask me for the code of one named function at a time.
-4. You run the unit tests and the game, take screenshots, and fill in that iteration's report section.
+4. You run the game, carry out the manual tests and the regression checklist, take screenshots, and fill in that iteration's report section.
 5. Commit to Git with a message such as `Iteration 3 - main menu and settings`.
 
 **Code rules (A level)**
 
 - **Simple classes only.** One parent class, `Screen`, that every screen inherits from. That covers inheritance and polymorphism for the mark scheme. No abstract base classes, decorators, `@property`, `**kwargs` plumbing, metaclasses or mixins.
-- **Limited dependency injection.** The `Game` object is passed into every screen (`Screen(game)`). Logic classes are given the `Database` object in their constructor, so tests can pass in a test database. That is the only injection we use.
+- **Limited dependency injection.** The `Game` object is passed into every screen (`Screen(game)`). Logic classes are given the `Database` object in their constructor, so no logic class opens its own connection. That is the only injection we use.
 - **Simple SQL.** One `Database` class with one method per query, `?` placeholders and a `commit()` after each write. No transactions, no `with connection:` blocks, no UPSERT, no schema migrations. Keep the CHECK, UNIQUE and FOREIGN KEY constraints, because they are easy to explain and they earn marks.
 - **One screen at a time, plus one overlay.** No scene stack. `Game` holds `currentScreen` and an optional `overlay` (pause, quit box, trivia).
 - **Naming** as in the Design: camelCase for variables and methods, PascalCase for classes, UPPER_CASE for constants in `config.py`.
@@ -27,8 +27,9 @@ We will rebuild Type Quest from scratch in 9 iterations. The finished game will 
 
 **Testing rules**
 
-- `unittest` tests for logic and database code only, run with `python -m unittest`. No GUI automation, no SDL dummy video driver and no scripted test driver.
-- Screens are tested by hand against the Design test plan. Every test gets a screenshot, and the final QA user tests are recorded on video.
+- **No automated unit tests** (decided 2026-12-14, see PROGRESS.md). Everything is tested by hand: no `unittest`, no GUI automation, no test driver.
+- Every feature is tested against the Design test plan (tests 1–67). Every test gets a screenshot and a written explanation, and at the end I record a video of myself testing every feature.
+- Regression is done by hand with a short regression checklist (see Testing approach).
 
 **Not brought across from the example:** the `tools/` folder (asset and sound generators, GUI test driver, scenarios, video setup), the `poc/` folder, `data/scenario_test.db`, and the old database files. The new game builds its own database on first run.
 
@@ -129,9 +130,8 @@ Type_Quest/
     shop.py                                           (It 7)
     teacher_dashboard.py  statistics.py  student_detail.py  manage_students.py  (It 8)
     error_screen.py                                   (It 9)
-  tests/
-    test_auth.py  test_settings.py  test_typing_engine.py  test_database.py
-    test_trivia.py  test_progress.py  test_shop.py  test_teacher.py  test_game_length.py
+  docs/
+    regression_checklist.md   one line per finished feature, re-checked by hand before each commit
   assets/                 copied (see above)
   data/                   typequest.db and error_log.txt are created at run time (git-ignored)
   evidence/               screenshots and videos for the report, one folder per iteration
@@ -143,13 +143,13 @@ Type_Quest/
 
 ## Build plan, step by step
 
-There are 10 stages: setup, Iterations 2 to 9 (numbered to match the report), and a final change after Iteration 9. Each step (for example 2.3) is one prompt to me. I give the stub specification, you build it, and you test before we move on. Every iteration ends the same way: run all unit tests, run the iteration's manual tests with screenshots, write the report section, then make a Git commit.
+There are 10 stages: setup, Iterations 2 to 9 (numbered to match the report), and a final change after Iteration 9. Each step (for example 2.3) is one prompt to me. I give the stub specification, you build it, and you test before we move on. Every iteration ends the same way: run the iteration's manual tests with screenshots, run the regression checklist, write the report section, then make a Git commit.
 
 ### Step 0 – Setup (report: sections 1.1–1.5 and 2)
 
 - 0.1 Create the folders from the structure above, a `.gitignore` (`__pycache__/`, `data/*.db`, `data/error_log.txt`), `requirements.txt` (`pygame`) and a virtual environment. `pip install pygame`.
 - 0.2 Copy the assets and the two content files listed above.
-- 0.3 Write report sections 1.1 (iteration plan), 1.2 (tools: Python 3, Pygame, SQLite, unittest, Git, VS Code), 1.3 (folder structure), 1.4 (coding standards) and 1.5 (testing approach), plus section 2 (proof of concept summary from Milestone 1).
+- 0.3 Write report sections 1.1 (iteration plan), 1.2 (tools: Python 3.11, Pygame, SQLite, hashlib, Git, VS Code), 1.3 (folder structure), 1.4 (coding standards) and 1.5 (testing approach), plus section 2 (proof of concept summary from Milestone 1).
 - 0.4 First commit: `Iteration 0 - project setup and assets`.
 
 ### Iteration 2 – Structure, login, loading screen (report section 3)
@@ -160,7 +160,7 @@ SC1–SC3, Design tests 8–12. Tables: **Schools, Classes, Users**.
 - 2.2 `core/screen.py` class `Screen`: `__init__(self, game)`, `handleEvent(self, event)`, `update(self, dt)`, `draw(self, surface)`, all empty. `core/game.py` class `Game`: `__init__` (pygame init, window, clock, `self.database`, `self.assets`, `self.currentUser`, `self.currentScreen`, `self.overlay`, the `SCREENS` dictionary), `changeScreen(name)`, `openOverlay(screen)`, `closeOverlay()`, `run()` (the main loop: events → update → draw → flip), `quit()`. `main.py` creates the Game and runs it. **Check:** an empty window opens and closes.
 - 2.3 `core/error_log.py` `logError(message)`. `core/assets.py` class `Assets`: dictionaries `images`, `fonts`, `sounds`; `getImage(path, scale=1)`, `getFont(size)`, `getSound(name)`, `makePlaceholder()`, `getFrames(path, frameWidth, frameHeight, scale)` (cuts a sprite sheet into a list).
 - 2.4 `database/database.py` class `Database`: `__init__(path)` (connect, `row_factory = sqlite3.Row`, `PRAGMA foreign_keys = ON`, `createTables()`), `createTables()`, `addSchool`, `addClass`, `addUser`, `getUserByUsername`, `getUserById`, `recordFailedLogin`, `lockUser`, `resetFailedLogins`, `close`. `database/seed.py` `seedDemoData(database)`, which only runs when Users is empty.
-- 2.5 `logic/auth.py`: `hashPassword(password)` and `checkPassword(password, storedHash)` (salted SHA-256 with `hashlib`, built in), `validateUsername`, `validatePassword` (each returns an error message or `None`), class `AuthService(database)` with `login(username, password)` → `(user, message)`. **Tests:** `tests/test_auth.py`, about 10 tests, using `Database(":memory:")`.
+- 2.5 `logic/auth.py`: `hashPassword(password)` and `checkPassword(password, storedHash)` (salted SHA-256 with `hashlib`, built in), `validateUsername`, `validatePassword` (each returns an error message or `None`), class `AuthService(database)` with `login(username, password)` → `(user, message)`. **Check:** try a few logins from a small throwaway script or the Python shell before the login screen exists.
 - 2.6 `ui/button.py` class `Button`: `__init__(game, text, centre, size, onClick)`, `handleEvent(event)` (left click only, press and release inside, cooldown), `draw(surface)` (normal / hover / pressed / disabled images). `ui/text_input.py` class `TextInput`: `handleEvent` (typing, backspace, max length, focus on click), `draw` (shows `*` for passwords), `getText()`, `clear()`.
 - 2.7 `screens/login.py` `LoginScreen(Screen)`: two TextInputs, a Login button and a message line. Tab and Enter keys. Calls AuthService, then `game.changeScreen("loading")`.
 - 2.8 `sprites/character.py` class `Character` (play, update, draw, frame timings). `screens/loading.py` `LoadingScreen`: loads a few assets each frame while the knight runs along a progress bar, then goes to the main menu. A placeholder `screens/main_menu.py` with just a title.
@@ -176,7 +176,7 @@ Design tests 1–7 and 20–34. Table: **Settings**.
 - 3.4 Database: `getSettings(userId)` (creates the default row if missing), `saveSettings(userId, music, sfx)`. `Game.loginUser(user)` applies the volumes; `Game.logout()`.
 - 3.5 `screens/main_menu.py`: student and teacher button sets. Screens not built yet are shown as disabled buttons. Character, class and coins panel.
 - 3.6 `screens/settings.py` (two sliders, saved on Back). `screens/quit_confirm.py` overlay (Yes → quit, No → close overlay).
-- 3.7 **Tests:** `tests/test_settings.py` (clamp, save and load, CHECK rejects 1.5). Manual tests, screenshots, report section 4, commit.
+- 3.7 Manual tests 1–7 and 20–34 (include: slider stops at 0 and 1, volumes saved after logging out and back in). Regression checklist, screenshots, report section 4, commit.
 
 ### Iteration 4 – Choose your Quest and the typing game (report section 5)
 
@@ -184,7 +184,7 @@ SC5, SC7, Design tests 45–50. Tables: **Subjects, Texts**.
 
 - 4.1 Database: `addSubject`, `addText`, `getSubjects`, `getRandomText(subjectId, difficulty, excludeTextId)`. The seed loads `content.py` (checking each table separately).
 - 4.2 `logic/typing_engine.py` class `TypingEngine(text, difficulty, timeLimit)`: attributes position, score, lives, mistakes, streak, timeRemaining, isActive, isPaused, wordResults. Methods `getCurrentCharacter()`, `typeCharacter(ch)` returns "correct" / "wordComplete" / "mistake" / "outOfLives" / "finished" / "ignored", `registerMistake()`, `completeWord()`, `update(dt)`, `getAccuracy()`, `getWPM()`.
-- 4.3 **Tests:** `tests/test_typing_engine.py` (about 15) and `tests/test_database.py` (seeded content, random text avoids the last one, invalid difficulty rejected).
+- 4.3 Check the typing engine by playing: score goes up per correct key, a mistake loses a life, accuracy and WPM look right. Check a new game never repeats the last passage.
 - 4.4 `screens/mode_select.py`: subject buttons, difficulty buttons, Start (disabled until both are chosen). Saves the choice on `game`.
 - 4.5 `sprites/enemy.py` class `Enemy` (frames, `takeHit(health)`, health bar). `screens/typing_game.py`: states countdown → playing → ended; draws the parchment and the text coloured by progress; HUD (hearts, timer, score, live WPM); sounds and music.
 - 4.6 `screens/pause.py` overlay (Esc; the timer freezes). `screens/results.py` shows the stats with Play Again and Menu.
@@ -198,7 +198,7 @@ SC8, Design tests 53–62. Table: **TriviaQuestions** (CHECK: no duplicate answe
 - 5.2 `logic/trivia.py` class `Trivia(questionRow)`: `options` (shuffled), `correctIndex`, `chosenIndex`, `answer(index)` returns 0 or −10 (or `None` if already answered or the index is invalid), `isAnswered()`, `isCorrect()`. Function `chooseQuestion(database, subjectId, alreadyAsked)`.
 - 5.3 TypingEngine gains `restoreLives()` and `addPoints(n)` (score never below 0).
 - 5.4 `screens/trivia.py` overlay: 4 coloured answer buttons, keys 1–4, the right answer shown, Continue. The typing game opens it on "outOfLives" and applies the result when it closes.
-- 5.5 **Tests:** `tests/test_trivia.py` (about 10). Manual tests, report section 6 (including the "which penalty rule" decision), commit.
+- 5.5 Manual tests 53–62, regression checklist, report section 6 (including the "which penalty rule" decision), commit.
 
 ### Iteration 6 – Saving results, coins, leaderboards (report section 7)
 
@@ -207,7 +207,7 @@ SC4, SC9, Design tests 40–44. Tables: **GameSessions, WordProgress** (composit
 - 6.1 Database: `saveGameSession(userId, stats, coins)` (INSERT the session, UPDATE Users.Coins, then one `commit()`), `getBestScore(userId)`, `countKnownWords(userId, words)`, `recordWord(userId, word, hadMistake)` (SELECT, then INSERT or UPDATE), `getLeaderboard(scope, user)` (JOIN + GROUP BY + MAX; scope "class" or "school").
 - 6.2 `logic/progress.py`: `calculateCoins(stats)`, `normaliseWord(word)`, `validateStats(stats)` (clamps WPM 0–300, accuracy 0–100), `assignRanks(rows)` (1, 2, 2, 4), `processResults(database, user, stats)` returns a summary dictionary.
 - 6.3 `screens/results.py` saves the game and shows coins earned, a personal best banner and new words. `screens/leaderboard.py`: Class / School tabs, podium for the top 3, a table for the rest.
-- 6.4 **Tests:** `tests/test_progress.py` (about 12). Manual tests, report section 7, commit.
+- 6.4 Manual tests 40–44 (set up a tie on the leaderboard to show 1, 2, 2, 4), regression checklist, report section 7, commit.
 
 ### Iteration 7 – Cosmetic shop (report section 8)
 
@@ -217,7 +217,7 @@ Design tests 35–39 and 67. Tables: **ShopItems, Inventory** (UNIQUE UserID + I
 - 7.2 `logic/cosmetics.py`: `DEFAULTS`, `CHARACTERS`, `THEMES`, `EFFECT_COLOURS`, `THEME_ENEMY`, `resolve(equipped)`. `logic/shop.py` class `Shop(database, userId)`: `ensureDefaults()`, `getCoins()`, `getItemState(item)` ("equipped" / "owned" / "forSale"), `buy(item)` and `equip(item)`, both returning `(success, message)`.
 - 7.3 `ui/item_card.py` class `ItemCard(Button)`, which overrides only `draw`. `screens/shop.py`: category tabs, a 3 × 2 grid, a details panel with Buy / Equip.
 - 7.4 The menu, game and background use the equipped character, theme, enemy and effect.
-- 7.5 **Tests:** `tests/test_shop.py` (about 8; boundary: 59 coins for a 60-coin item). Manual tests, report section 8, commit.
+- 7.5 Manual tests 35–39 and 67 (boundary: set coins to 59 for a 60-coin item), regression checklist, report section 8, commit.
 
 ### Iteration 8 – Teacher dashboard and student accounts (report section 9)
 
@@ -227,7 +227,7 @@ SC10, Design tests 13–17. Table: **TeacherActions**.
 - 8.2 `logic/teacher.py`: recursive `mergeSort(rows, key, descending)` with helper `merge(left, right, key, descending)`. Class `TeacherService(database, teacher)`: `getClassStats(classId)`, `addStudent(...)` (validates every field), `removeStudent(userId)`, `resetPassword(userId, newPassword)`, `cleanRow(row)`.
 - 8.3 `ui/line_graph.py` `drawLineGraph(surface, rect, values, font)`.
 - 8.4 Screens: `teacher_dashboard.py`, `statistics.py` (click a heading to sort), `student_detail.py` (graph + tricky words), `manage_students.py` (add form, reset, remove with confirmation).
-- 8.5 **Tests:** `tests/test_teacher.py` (about 15). Manual tests, report section 9, commit.
+- 8.5 Manual tests 13–17 (sort each column both ways, including equal values), regression checklist, report section 9, commit.
 
 ### Iteration 9 – Robustness and polish (report section 10)
 
@@ -244,14 +244,14 @@ Tests R1–R8.
 - 10.1 (report 11.1) Improvements found by using the finished game as a student and as a teacher. Record whatever you really change, for example "View Stats" on Manage Students, and the Back button returning to whichever screen opened the detail view.
 - 10.2 (report 11.2) Game length: `GAME_LENGTHS` in config, a `GameLength` column with `CHECK IN (60, 300, 600)` on GameSessions (delete the old `typequest.db` so it is rebuilt), a length row on Choose your Quest, `TypingEngine.addPassage(text)` so 5 and 10 minute games continue with a new passage and a new monster, personal best and leaderboard for each length, leaderboard length buttons.
 - 10.3 9 new shop items, `rarity(price)` (Epic 300+, Legendary 1000+), shop pages of 6 with < and > buttons.
-- 10.4 **Tests:** `tests/test_game_length.py` (about 10). Report 11.2, final regression (11.3), commit.
+- 10.4 Manual tests for each game length, report 11.2, final full regression (11.3), commit.
 
 ### Final write-up (report sections 12, 13 and appendices)
 
 - 11.1 Section 12: a table of every validation check (field, type of check, where it happens: logic and/or database constraint).
-- 11.2 Section 13: how to run the game and the tests (`python main.py`, `python -m unittest -v`).
-- 11.3 Appendix A: paste the output of `python -m unittest -v`. Appendix B: every source file.
-- 11.4 Final QA user testing: stakeholders (Teddy, Vlad, Mr Wheeler, John) play from the video test plan. Record each session and note their feedback for the Evaluation.
+- 11.2 Section 13: how to run the game (`python main.py`).
+- 11.3 Appendix A: the final regression checklist with results. Appendix B: every source file.
+- 11.4 Final video test: I record myself testing every feature from the video test plan, as a student and as the teacher. Note timestamps for each test so the report can point to them.
 
 ## Filling in the Word report
 
@@ -264,11 +264,11 @@ Each iteration section in `Type Quest - Implementation Main.docx` keeps the same
 | Database changes | The CREATE TABLE code, with a bullet on each constraint and why it is there | `database/database.py` |
 | Key code | 3–6 short snippets with an explanation of each (validation, algorithms, SQL with JOINs) | Your code |
 | Assets created | Screenshot of the new images used and a list of the sounds | `assets/` |
-| Testing | Unit test summary ("12 of 12 passed") and a manual test table with screenshots | `evidence/itN/` |
+| Testing | Manual test table with screenshots and an explanation of each, plus the regression checklist result | `evidence/itN/` |
 | Failures and fixes | Each failure: what went wrong, the cause, the fix, the re-test | Your notes |
 | Review | What works, stakeholder feedback, what comes next | Stakeholders |
 
-**Changes from the example report wording.** Section 1 and each "Testing" heading describe automated GUI tests and a test driver. Rewrite these as: unit tests for logic and database code, plus manual testing with screenshots and recorded video. Replace the "one transaction" wording in Iterations 6 and 7 with: "both statements run, then a single `commit()` saves them together". Remove the `tools/` files from Appendix B.
+**Changes from the example report wording.** Section 1 and each "Testing" heading describe automated GUI tests and a test driver. Rewrite these as: manual testing against the Design test plan with screenshots, regression by checklist, and recorded video. Replace the "one transaction" wording in Iterations 6 and 7 with: "both statements run, then a single `commit()` saves them together". Remove the `tools/` files from Appendix B.
 
 **Keep a dev log.** Make a `docs/dev_log.md` and add a few lines to it after each step: what you built, what broke and how you fixed it. Failures and fixes are worth marks, so record them as they happen, not afterwards.
 
@@ -276,11 +276,11 @@ Each iteration section in `Type Quest - Implementation Main.docx` keeps the same
 
 ## Testing approach
 
-The target is about 85 unit tests across 9 files, plus one manual test table for each iteration and recorded QA sessions at the end.
+All testing is manual (no automated unit tests): one manual test table for each iteration, a regression checklist, and a final video of me testing every feature.
 
-**Unit tests (`unittest`).** Test only the code that has no drawing in it: `logic/` and `database/`. Each test class has a `setUp` that makes `Database(":memory:")` and seeds it, so every test starts clean and the real save file is never touched. This is the one place dependency injection is used: the logic classes take the database as a parameter. Give each test a name that says what it checks, for example `test_locked_after_three_wrong_passwords`.
+**Setting up awkward tests.** Some tests need special data, for example a tie on the leaderboard or exactly 59 coins. Set this up with DB Browser for SQLite or a short throwaway script, and say in the report how the data was set up. Delete `data/typequest.db` to start again from the demo data.
 
-**Test data types.** Label every test, unit or manual, with one of: Normal, Erroneous, Boundary or Extreme.
+**Test data types.** Label every test with one of: Normal, Erroneous, Boundary or Extreme.
 
 **Manual test table (one for each iteration, in Word):**
 
@@ -290,9 +290,9 @@ The target is about 85 unit tests across 9 files, plus one manual test table for
 
 Use the Design test numbers. Number extra tests 2-T1, 2-T2 and so on, as in the example. A failure stays in the table: re-test it after the fix and add a row for the re-test.
 
-**Regression.** At the end of every iteration, run `python -m unittest -v` and quickly re-check the earlier screens. Full regression runs at the end of Iteration 9 and after the final changes.
+**Regression.** Keep `docs/regression_checklist.md`: one line per finished feature (for example "alex / Quest123 logs in", "wrong password 3 times locks for 30 s"). Before every commit, go down the list in the game and tick each line. Only failures need a screenshot. Full regression with screenshots at the end of Iteration 9 and after the final changes.
 
-**Final QA user testing (video).** Use `Spec/Type Quest - Video Test Plan.docx`. Record the screen (Windows Game Bar: Win + Alt + R, or OBS) while each stakeholder plays as a student, and Mr Wheeler also uses the teacher screens. Save the videos in `evidence/qa/`, and note timestamps and feedback for the Evaluation.
+**Final video test.** Use `Spec/Type Quest - Video Test Plan.docx`. Record the screen (Windows Game Bar: Win + Alt + R, or OBS) while I test every feature, as a student and as the teacher (`mrwheeler`). Save the videos in `evidence/qa/` and note the timestamp of each test. Stakeholder feedback for the Evaluation is collected separately, in each iteration's Review.
 
 ## Progress tracker
 
@@ -309,4 +309,4 @@ Tick each item when its code, tests, screenshots and report section are all done
 - [ ] Iteration 9 – Robustness and polish (section 10)
 - [ ] Changes after Iteration 9 – Longer games, new items (section 11)
 - [ ] Validation table, run instructions, appendices (sections 12, 13, A, B)
-- [ ] Final QA user testing videos
+- [ ] Final video test of every feature
