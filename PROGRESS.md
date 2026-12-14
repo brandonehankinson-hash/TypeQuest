@@ -35,7 +35,7 @@ Tick a step only when its code works and its manual tests pass. Tick the "Report
 - [x] 0.4 Commit: `Iteration 0 - project setup and assets`
 
 ### Iteration 2 – Structure, login, loading screen
-- [ ] 2.1 `config.py`
+- [ ] 2.1 `config.py` (also: MAX_LOGIN_ATTEMPTS back to 3, add PIXEL_SCALE, remove screeninfo)
 - [ ] 2.2 `core/screen.py`, `core/game.py`, `main.py` (empty window opens)
 - [ ] 2.3 `core/error_log.py`, `core/assets.py`
 - [ ] 2.4 `database/database.py` (Schools, Classes, Users), `database/seed.py`
@@ -127,6 +127,7 @@ Record anything we decide that differs from PLAN.md, so it is not forgotten on a
 | 2026-12-13 | Passwords hashed with `hashlib` (salted SHA-256), not bcrypt | No extra install on school PCs |
 | 2026-12-14 | Write a new Implementation document from scratch, not edit the example one | Student's choice; the example document is kept for reference only. Same section numbers (1–13, Appendix A/B) so PLAN.md still matches |
 | 2026-12-14 | Python 3.11.9 in the venv | Version installed on this PC; report 1.2 says 3.11, not 3.8 |
+| 2026-12-14 | Full screen on any device: fixed 1280 × 720 game scaled with `pygame.SCALED \| pygame.FULLSCREEN`, `FULLSCREEN` switch in config. `screeninfo` dropped | Works on any monitor with no extra library; layouts stay at fixed positions |
 | 2026-12-14 | Final video is me testing every feature, not stakeholders playing | Student's choice. Stakeholder feedback still collected in each iteration's Review |
 | 2026-12-14 | No automated unit tests: all testing manual (screenshots + explanation), regression by hand with `docs/regression_checklist.md`, final video test | Student found unittest too complex. Trade-off explained: regression by hand takes longer each iteration and some boundary tests need data set up by hand |
 | 2026-12-13 | No login video background | Needs the extra `pygvideo` library |

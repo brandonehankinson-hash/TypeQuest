@@ -1,10 +1,12 @@
-from screeninfo import get_monitors 
 import os
 
-for m in get_monitors():
-    SCREEN_WIDTH = m.width
-    SCREEN_HEIGHT = m.height
-    
+SCREEN_WIDTH = 1280
+SCREEN_HEIGHT = 720
+FULLSCREEN = True
+
+
+PIXEL_SCALE = 3
+
 FPS = 60
 
 TITLE = "Type Quest"
@@ -46,7 +48,7 @@ DATA_DIR = os.path.join(BASE_DIR, "data")
 DATABASE_PATH = os.path.join(DATA_DIR, "typequest.db")
 ERROR_LOG_PATH = os.path.join(DATA_DIR, "error_log.txt")
 
-MAX_LOGIN_ATTEMPTS = 5
+MAX_LOGIN_ATTEMPTS = 3
 LOCKOUT_SECONDS = 30
 BUTTON_COOLDOWN_MS = 300
 
