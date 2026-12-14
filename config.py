@@ -1,0 +1,57 @@
+from screeninfo import get_monitors 
+import os
+
+for m in get_monitors():
+    SCREEN_WIDTH = m.width
+    SCREEN_HEIGHT = m.height
+    
+FPS = 60
+
+TITLE = "Type Quest"
+
+COLORS = {
+    "BACKGROUND": (34, 22, 56),
+    "BLACK": (0, 0, 0),
+    "WHITE": (255, 255, 255),
+    "RED": (255, 0, 0),
+    "GREEN": (0, 255, 0),
+    "GOLD": (255, 215, 0),
+    "GREY": (128, 128, 128),
+    
+    "DARK_GREY": (64, 64, 64),
+    "BLUE": (0, 0, 255),
+    "LIGHT_BLUE": (173, 216, 230),
+    "DARK_BLUE": (0, 0, 139),
+    "YELLOW": (255, 255, 0),
+    "ORANGE": (255, 165, 0),
+    "PURPLE": (128, 0, 128),
+    "PINK": (255, 192, 203),
+    "CYAN": (0, 255, 255),
+    "MAGENTA": (255, 0, 255),
+    "BROWN": (165, 42, 42),
+    "LIGHT_GREY": (211, 211, 211),
+    "DARK_GREEN": (0, 100, 0),
+    "LIGHT_GREEN": (144, 238, 144), }
+
+# Folders
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+ASSETS_DIR = os.path.join(BASE_DIR, "assets")
+IMAGES_DIR = os.path.join(ASSETS_DIR, "images")
+SOUNDS_DIR = os.path.join(ASSETS_DIR, "sounds")
+MUSIC_DIR = os.path.join(ASSETS_DIR, "music")
+LOGIN_ASSETS_DIR = os.path.join(ASSETS_DIR, "login")
+DATA_DIR = os.path.join(BASE_DIR, "data")
+
+# Files
+DATABASE_PATH = os.path.join(DATA_DIR, "typequest.db")
+ERROR_LOG_PATH = os.path.join(DATA_DIR, "error_log.txt")
+
+MAX_LOGIN_ATTEMPTS = 5
+LOCKOUT_SECONDS = 30
+BUTTON_COOLDOWN_MS = 300
+
+USERNAME_MIN_LENGTH = 3
+USERNAME_MAX_LENGTH = 20
+
+PASSWORD_MIN_LENGTH = 8
+PASSWORD_MAX_LENGTH = 20
