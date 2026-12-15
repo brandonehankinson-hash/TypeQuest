@@ -7,9 +7,9 @@ The full plan for each step is in [PLAN.md](PLAN.md).
 
 | | |
 | --- | --- |
-| **Current step** | 2.4 – `database/database.py`, `database/seed.py` |
-| **Status** | Not started. 2.2 and 2.3 code done; their tests (2-T1–2-T7), screenshots and notes deferred to 2.9 (student's choice) |
-| **Next step** | 2.5 – `logic/auth.py` |
+| **Current step** | 2.5 – `logic/auth.py`, then `database/seed.py` |
+| **Status** | Not started. 2.2–2.4 code done; their tests (2-T1–2-T7), screenshots and notes deferred to 2.9 (student's choice) |
+| **Next step** | 2.6 – `ui/button.py`, `ui/text_input.py` |
 | **Last updated** | 2026-12-15 |
 | **Testing** | Manual only – see `docs/regression_checklist.md` |
 
@@ -21,7 +21,7 @@ Newest first. One row per working session.
 
 | Date | PC | Steps worked on | What happened / notes |
 | --- | --- | --- | --- |
-| 2026-12-15 | – | 2.1, 2.2, 2.3 | `PIXEL_SCALE` fixed to 4, so 2.1 done. 2.2: `screen.py`, `game.py`, `main.py` and temporary `screens/login.py` written; `game.py` took 5 review rounds (see Failures). 2.3: `error_log.py` and `assets.py` done after 5 review rounds; every Assets method checked (real/missing image, frames, missing frames, sound, missing sound, font, caching) and error_log.txt gets one line per missing file. Evidence for Iteration 2 deferred to 2.9. |
+| 2026-12-15 | – | 2.1, 2.2, 2.3 | `PIXEL_SCALE` fixed to 4, so 2.1 done. 2.2: `screen.py`, `game.py`, `main.py` and temporary `screens/login.py` written; `game.py` took 5 review rounds (see Failures). 2.3: `error_log.py` and `assets.py` done after 5 review rounds; every Assets method checked (real/missing image, frames, missing frames, sound, missing sound, font, caching) and error_log.txt gets one line per missing file. 2.4: `database.py` done (seed moved to 2.5); every constraint checked (UNIQUE, CHECK, FK, NOCASE) and lockout columns update correctly; Game creates `data/typequest.db`. Evidence for Iteration 2 deferred to 2.9. |
 | 2026-12-14 | – | 0.1, 0.2 | Folders, `.gitignore`, `requirements.txt`, venv made. Assets and content files copied (checked). Two 0.1 fixes found and fixed (see Failures). 0.1 done. 0.3 done: report sections 1–1.5 and 2 written (new document). 0.4 committed and pushed (b18d5cd). Tidy-up commits: `.gitkeep` added to `data/` and `evidence/`. Still to fix: old example .docx still tracked; `regression_checklist.md` is in the root, should be in `docs/`. Started 2.1. 2.1 committed (be50247) but `PIXEL_SCALE` must change 3 → 4 (backgrounds are 320 × 180). Old .docx no longer tracked. 2.2 spec given. |
 | 2026-12-13 | – | Planning | PLAN.md and PROGRESS.md created |
 
@@ -39,7 +39,7 @@ Tick a step only when its code works and its manual tests pass. Tick the "Report
 - [x] 2.1 `config.py` (also: MAX_LOGIN_ATTEMPTS back to 3, add PIXEL_SCALE, remove screeninfo)
 - [x] 2.2 `core/screen.py`, `core/game.py`, `main.py` (empty window opens)
 - [x] 2.3 `core/error_log.py`, `core/assets.py`
-- [ ] 2.4 `database/database.py` (Schools, Classes, Users), `database/seed.py`
+- [x] 2.4 `database/database.py` (Schools, Classes, Users), `database/seed.py`
 - [ ] 2.5 `logic/auth.py` (checked by hand)
 - [ ] 2.6 `ui/button.py`, `ui/text_input.py`
 - [ ] 2.7 `screens/login.py`
@@ -133,6 +133,8 @@ Record anything we decide that differs from PLAN.md, so it is not forgotten on a
 | 2026-12-14 | No automated unit tests: all testing manual (screenshots + explanation), regression by hand with `docs/regression_checklist.md`, final video test | Student found unittest too complex. Trade-off explained: regression by hand takes longer each iteration and some boundary tests need data set up by hand |
 | 2026-12-15 | Evidence (tests, screenshots, notes) for all of Iteration 2 done together at 2.9, not after each step | Student's choice. Failures are logged in the table below so they are not lost |
 | 2026-12-15 | Asset paths are relative to `assets/` (e.g. `login/Title.png`, `sounds/hit.wav`), so one method loads from any folder | Simpler than one method per folder |
+| 2026-12-15 | `database/seed.py` written at the end of 2.5, not in 2.4 | Seeding needs `hashPassword` from `logic/auth.py`, which is made in 2.5 |
+| 2026-12-15 | `Coins` column added to Users now (DEFAULT 0), not in Iteration 6 | Avoids changing the table later; the example schema has it from the start |
 | 2026-12-13 | No login video background | Needs the extra `pygvideo` library |
 
 ## Failures and fixes (for the report)
@@ -157,3 +159,4 @@ Write these down as they happen. Each one goes into that iteration's "Failures a
 | 2 | Missing file would crash the game | No try/except round loading; missing sound raises `FileNotFoundError`, not `pygame.error` | Catch `(pygame.error, FileNotFoundError)`, log it, use a placeholder or `None` | Yes – missing image gives placeholder, missing sound gives `None`, both logged |
 | 2 | Nothing written to `error_log.txt`; then `TypeError` / `AttributeError` | A local `logError` method that only printed (no `self`), then old `self.logError` calls left after it was deleted | Deleted the method, call the imported `logError("Missing image: " + path)` | Yes |
 | 2 | `ImportError: cannot import name 'PLACEHOLDER_SIZE' from 'config'` | Constants used in `assets.py` but never added to config | Added `PLACEHOLDER_SIZE` and `FONT_NAME` to config.py | Yes |
+| 2 | `database/database.py` not found | File saved as `databasy.py` (typo) | Renamed the file and fixed the import in `game.py` | Yes – game creates `data/typequest.db` |

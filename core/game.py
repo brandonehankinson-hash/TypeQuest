@@ -1,6 +1,7 @@
 from core.assets import Assets #added after creating assets.py
 import pygame
-from config import COLORS, FPS, SCREEN_HEIGHT, SCREEN_WIDTH, TITLE, FULLSCREEN
+from config import COLORS, DATABASE_PATH, FPS, SCREEN_HEIGHT, SCREEN_WIDTH, TITLE, FULLSCREEN
+from database.database import Database
 
 
 
@@ -12,6 +13,7 @@ class Game:
             flags |= pygame.FULLSCREEN
         pygame.display.set_caption(TITLE)
 
+        self.database = Database(DATABASE_PATH)
         self.window = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT),flags)
         self.clock = pygame.time.Clock()
         self.running = True
@@ -66,6 +68,7 @@ class Game:
             self.handleEvents()
             self.update(dt)
             self.draw()
+        self.database.close()
         pygame.quit()
 
     def quit(self):
