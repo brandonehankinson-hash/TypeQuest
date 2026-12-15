@@ -19,7 +19,7 @@ COLORS = {
     "GREEN": (0, 255, 0),
     "GOLD": (255, 215, 0),
     "GREY": (128, 128, 128),
-    
+    "MAGENTA": (255, 0, 255),
     "DARK_GREY": (64, 64, 64),
     "BLUE": (0, 0, 255),
     "LIGHT_BLUE": (173, 216, 230),
@@ -57,3 +57,5 @@ USERNAME_MAX_LENGTH = 20
 
 PASSWORD_MIN_LENGTH = 8
 PASSWORD_MAX_LENGTH = 20
+PLACEHOLDER_SIZE = 16
+FONT_NAME = "cambria,palatinolinotype,arial"

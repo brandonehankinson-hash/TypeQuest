@@ -7,9 +7,9 @@ The full plan for each step is in [PLAN.md](PLAN.md).
 
 | | |
 | --- | --- |
-| **Current step** | 2.3 – `core/error_log.py`, `core/assets.py` |
-| **Status** | Spec given (2026-12-15). 2.2 code done; its tests 2-T1–2-T4, screenshots and notes deferred to 2.9 (student's choice) |
-| **Next step** | 2.4 – `database/database.py`, `database/seed.py` |
+| **Current step** | 2.4 – `database/database.py`, `database/seed.py` |
+| **Status** | Not started. 2.2 and 2.3 code done; their tests (2-T1–2-T7), screenshots and notes deferred to 2.9 (student's choice) |
+| **Next step** | 2.5 – `logic/auth.py` |
 | **Last updated** | 2026-12-15 |
 | **Testing** | Manual only – see `docs/regression_checklist.md` |
 
@@ -21,7 +21,7 @@ Newest first. One row per working session.
 
 | Date | PC | Steps worked on | What happened / notes |
 | --- | --- | --- | --- |
-| 2026-12-15 | – | 2.1, 2.2 | `PIXEL_SCALE` fixed to 4, so 2.1 done. 2.2: `screen.py`, `game.py`, `main.py` and temporary `screens/login.py` written; `game.py` took 5 review rounds (see Failures). All compile. Next: run, screenshot, notes, commit. |
+| 2026-12-15 | – | 2.1, 2.2, 2.3 | `PIXEL_SCALE` fixed to 4, so 2.1 done. 2.2: `screen.py`, `game.py`, `main.py` and temporary `screens/login.py` written; `game.py` took 5 review rounds (see Failures). 2.3: `error_log.py` and `assets.py` done after 5 review rounds; every Assets method checked (real/missing image, frames, missing frames, sound, missing sound, font, caching) and error_log.txt gets one line per missing file. Evidence for Iteration 2 deferred to 2.9. |
 | 2026-12-14 | – | 0.1, 0.2 | Folders, `.gitignore`, `requirements.txt`, venv made. Assets and content files copied (checked). Two 0.1 fixes found and fixed (see Failures). 0.1 done. 0.3 done: report sections 1–1.5 and 2 written (new document). 0.4 committed and pushed (b18d5cd). Tidy-up commits: `.gitkeep` added to `data/` and `evidence/`. Still to fix: old example .docx still tracked; `regression_checklist.md` is in the root, should be in `docs/`. Started 2.1. 2.1 committed (be50247) but `PIXEL_SCALE` must change 3 → 4 (backgrounds are 320 × 180). Old .docx no longer tracked. 2.2 spec given. |
 | 2026-12-13 | – | Planning | PLAN.md and PROGRESS.md created |
 
@@ -38,7 +38,7 @@ Tick a step only when its code works and its manual tests pass. Tick the "Report
 ### Iteration 2 – Structure, login, loading screen
 - [x] 2.1 `config.py` (also: MAX_LOGIN_ATTEMPTS back to 3, add PIXEL_SCALE, remove screeninfo)
 - [x] 2.2 `core/screen.py`, `core/game.py`, `main.py` (empty window opens)
-- [ ] 2.3 `core/error_log.py`, `core/assets.py`
+- [x] 2.3 `core/error_log.py`, `core/assets.py`
 - [ ] 2.4 `database/database.py` (Schools, Classes, Users), `database/seed.py`
 - [ ] 2.5 `logic/auth.py` (checked by hand)
 - [ ] 2.6 `ui/button.py`, `ui/text_input.py`
@@ -132,6 +132,7 @@ Record anything we decide that differs from PLAN.md, so it is not forgotten on a
 | 2026-12-14 | Final video is me testing every feature, not stakeholders playing | Student's choice. Stakeholder feedback still collected in each iteration's Review |
 | 2026-12-14 | No automated unit tests: all testing manual (screenshots + explanation), regression by hand with `docs/regression_checklist.md`, final video test | Student found unittest too complex. Trade-off explained: regression by hand takes longer each iteration and some boundary tests need data set up by hand |
 | 2026-12-15 | Evidence (tests, screenshots, notes) for all of Iteration 2 done together at 2.9, not after each step | Student's choice. Failures are logged in the table below so they are not lost |
+| 2026-12-15 | Asset paths are relative to `assets/` (e.g. `login/Title.png`, `sounds/hit.wav`), so one method loads from any folder | Simpler than one method per folder |
 | 2026-12-13 | No login video background | Needs the extra `pygvideo` library |
 
 ## Failures and fixes (for the report)
@@ -148,3 +149,11 @@ Write these down as they happen. Each one goes into that iteration's "Failures a
 | 2 | `TypeError` when changing screen | Called the whole `screenClasses` dictionary instead of one class | `self.screenClasses[name](self)` | Yes |
 | 2 | Esc did nothing while a screen was showing | Esc check came after the screen `elif`, so never reached | Esc check moved before the overlay / screen checks | Yes |
 | 2 | Esc would crash with `pygame.error: display Surface quit` | `quit()` called `pygame.quit()` mid-frame, then `draw()` used the closed window | `quit()` only sets `running = False`; `pygame.quit()` runs once after the loop | Run test still to do |
+| 2 | `AttributeError: module 'datetime' has no attribute 'now'` | `import datetime` imports the module; `now()` is on the `datetime` class inside it | `from datetime import datetime` | Yes |
+| 2 | `ImportError: cannot import name 'Assets' from 'assets'` | Import missing the folder name; the game runs from the project folder | `from core.assets import Assets` | Yes |
+| 2 | Images loaded from the wrong folder | Path not joined to the assets folder | `os.path.join(ASSETS_DIR, path)` | Yes |
+| 2 | Same image returned at the wrong size | Image cache keyed by path only | Key is `(path, scale)` | Yes |
+| 2 | `getFrames` and `getImage` overwrote each other in the cache | Both stored under the same key (one a Surface, one a list) | `getFrames` gets the sheet through `getImage` and does not cache the list | Yes |
+| 2 | Missing file would crash the game | No try/except round loading; missing sound raises `FileNotFoundError`, not `pygame.error` | Catch `(pygame.error, FileNotFoundError)`, log it, use a placeholder or `None` | Yes – missing image gives placeholder, missing sound gives `None`, both logged |
+| 2 | Nothing written to `error_log.txt`; then `TypeError` / `AttributeError` | A local `logError` method that only printed (no `self`), then old `self.logError` calls left after it was deleted | Deleted the method, call the imported `logError("Missing image: " + path)` | Yes |
+| 2 | `ImportError: cannot import name 'PLACEHOLDER_SIZE' from 'config'` | Constants used in `assets.py` but never added to config | Added `PLACEHOLDER_SIZE` and `FONT_NAME` to config.py | Yes |

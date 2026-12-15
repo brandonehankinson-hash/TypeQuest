@@ -1,11 +1,11 @@
-
+from core.assets import Assets #added after creating assets.py
 import pygame
 from config import COLORS, FPS, SCREEN_HEIGHT, SCREEN_WIDTH, TITLE, FULLSCREEN
 
 
 
 class Game:
-    def __init__(self, screenClasses): #database and asset attributes will be added later
+    def __init__(self, screenClasses):
         pygame.init()
         flags = pygame.SCALED
         if FULLSCREEN:
@@ -19,6 +19,7 @@ class Game:
         self.currentScreen = None
         self.overlay = None
         self.currentUser = None
+        self.assets = Assets()  # Initialized the Assets class
 
     def changeScreen(self, name):
         self.currentScreen = self.screenClasses[name](self)
