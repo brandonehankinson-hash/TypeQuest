@@ -7,10 +7,10 @@ The full plan for each step is in [PLAN.md](PLAN.md).
 
 | | |
 | --- | --- |
-| **Current step** | 2.1 – `config.py` |
-| **Status** | Not started |
-| **Next step** | 2.2 – `core/screen.py`, `core/game.py`, `main.py` (empty window opens) |
-| **Last updated** | 2026-12-14 |
+| **Current step** | 2.3 – `core/error_log.py`, `core/assets.py` |
+| **Status** | Spec given (2026-12-15). 2.2 code done; its tests 2-T1–2-T4, screenshots and notes deferred to 2.9 (student's choice) |
+| **Next step** | 2.4 – `database/database.py`, `database/seed.py` |
+| **Last updated** | 2026-12-15 |
 | **Testing** | Manual only – see `docs/regression_checklist.md` |
 
 **Status values:** Not started · Stubbed (files and empty methods made) · Coding · Testing · Done
@@ -21,7 +21,8 @@ Newest first. One row per working session.
 
 | Date | PC | Steps worked on | What happened / notes |
 | --- | --- | --- | --- |
-| 2026-12-14 | – | 0.1, 0.2 | Folders, `.gitignore`, `requirements.txt`, venv made. Assets and content files copied (checked). Two 0.1 fixes found and fixed (see Failures). 0.1 done. 0.3 done: report sections 1–1.5 and 2 written (new document). 0.4 committed and pushed (b18d5cd). Tidy-up commits: `.gitkeep` added to `data/` and `evidence/`. Still to fix: old example .docx still tracked; `regression_checklist.md` is in the root, should be in `docs/`. Started 2.1. |
+| 2026-12-15 | – | 2.1, 2.2 | `PIXEL_SCALE` fixed to 4, so 2.1 done. 2.2: `screen.py`, `game.py`, `main.py` and temporary `screens/login.py` written; `game.py` took 5 review rounds (see Failures). All compile. Next: run, screenshot, notes, commit. |
+| 2026-12-14 | – | 0.1, 0.2 | Folders, `.gitignore`, `requirements.txt`, venv made. Assets and content files copied (checked). Two 0.1 fixes found and fixed (see Failures). 0.1 done. 0.3 done: report sections 1–1.5 and 2 written (new document). 0.4 committed and pushed (b18d5cd). Tidy-up commits: `.gitkeep` added to `data/` and `evidence/`. Still to fix: old example .docx still tracked; `regression_checklist.md` is in the root, should be in `docs/`. Started 2.1. 2.1 committed (be50247) but `PIXEL_SCALE` must change 3 → 4 (backgrounds are 320 × 180). Old .docx no longer tracked. 2.2 spec given. |
 | 2026-12-13 | – | Planning | PLAN.md and PROGRESS.md created |
 
 ## Step checklist
@@ -35,8 +36,8 @@ Tick a step only when its code works and its manual tests pass. Tick the "Report
 - [x] 0.4 Commit: `Iteration 0 - project setup and assets`
 
 ### Iteration 2 – Structure, login, loading screen
-- [ ] 2.1 `config.py` (also: MAX_LOGIN_ATTEMPTS back to 3, add PIXEL_SCALE, remove screeninfo)
-- [ ] 2.2 `core/screen.py`, `core/game.py`, `main.py` (empty window opens)
+- [x] 2.1 `config.py` (also: MAX_LOGIN_ATTEMPTS back to 3, add PIXEL_SCALE, remove screeninfo)
+- [x] 2.2 `core/screen.py`, `core/game.py`, `main.py` (empty window opens)
 - [ ] 2.3 `core/error_log.py`, `core/assets.py`
 - [ ] 2.4 `database/database.py` (Schools, Classes, Users), `database/seed.py`
 - [ ] 2.5 `logic/auth.py` (checked by hand)
@@ -130,6 +131,7 @@ Record anything we decide that differs from PLAN.md, so it is not forgotten on a
 | 2026-12-14 | Full screen on any device: fixed 1280 × 720 game scaled with `pygame.SCALED \| pygame.FULLSCREEN`, `FULLSCREEN` switch in config. `screeninfo` dropped | Works on any monitor with no extra library; layouts stay at fixed positions |
 | 2026-12-14 | Final video is me testing every feature, not stakeholders playing | Student's choice. Stakeholder feedback still collected in each iteration's Review |
 | 2026-12-14 | No automated unit tests: all testing manual (screenshots + explanation), regression by hand with `docs/regression_checklist.md`, final video test | Student found unittest too complex. Trade-off explained: regression by hand takes longer each iteration and some boundary tests need data set up by hand |
+| 2026-12-15 | Evidence (tests, screenshots, notes) for all of Iteration 2 done together at 2.9, not after each step | Student's choice. Failures are logged in the table below so they are not lost |
 | 2026-12-13 | No login video background | Needs the extra `pygvideo` library |
 
 ## Failures and fixes (for the report)
@@ -140,3 +142,9 @@ Write these down as they happen. Each one goes into that iteration's "Failures a
 | --- | --- | --- | --- | --- |
 | 0 | Screens folder named `screen/` | Typo when creating folders | Rename to `screens/` (PLAN.md and imports use `screens`) | Yes |
 | 0 | `import pygame` fails inside the venv | pygame installed globally (2.6.1), not in the venv | Activate venv, `pip install -r requirements.txt` | Yes – pygame 2.6.1 in venv |
+| 2 | `game.py` and `screen.py` were empty (0 bytes) when run | Files not saved in VS Code | Ctrl+S / Save All, Auto Save turned on | Yes |
+| 2 | `AttributeError` on `handle_events` | Method renamed to `handleEvents` but old name still called | Same camelCase name everywhere | Yes |
+| 2 | Game ran at the wrong speed / `dt` far too big | `clock.tick()` called twice a frame, result in milliseconds | One `tick(FPS)` at the top of the loop, divided by 1000 for seconds | Yes |
+| 2 | `TypeError` when changing screen | Called the whole `screenClasses` dictionary instead of one class | `self.screenClasses[name](self)` | Yes |
+| 2 | Esc did nothing while a screen was showing | Esc check came after the screen `elif`, so never reached | Esc check moved before the overlay / screen checks | Yes |
+| 2 | Esc would crash with `pygame.error: display Surface quit` | `quit()` called `pygame.quit()` mid-frame, then `draw()` used the closed window | `quit()` only sets `running = False`; `pygame.quit()` runs once after the loop | Run test still to do |
