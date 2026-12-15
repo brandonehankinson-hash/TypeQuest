@@ -8,7 +8,7 @@ The full plan for each step is in [PLAN.md](PLAN.md).
 | | |
 | --- | --- |
 | **Current step** | 2.5 – `logic/auth.py`, then `database/seed.py` |
-| **Status** | Not started. 2.2–2.4 code done; their tests (2-T1–2-T7), screenshots and notes deferred to 2.9 (student's choice) |
+| **Status** | Spec given (2026-12-15). 2.2–2.4 code done; their tests (2-T1–2-T7), screenshots and notes deferred to 2.9 (student's choice) |
 | **Next step** | 2.6 – `ui/button.py`, `ui/text_input.py` |
 | **Last updated** | 2026-12-15 |
 | **Testing** | Manual only – see `docs/regression_checklist.md` |

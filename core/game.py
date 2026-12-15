@@ -22,7 +22,7 @@ class Game:
         self.overlay = None
         self.currentUser = None
         self.assets = Assets()  # Initialized the Assets class
-
+    
     def changeScreen(self, name):
         self.currentScreen = self.screenClasses[name](self)
         self.overlay = None
