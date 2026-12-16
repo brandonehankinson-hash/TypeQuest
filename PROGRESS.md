@@ -7,9 +7,9 @@ The full plan for each step is in [PLAN.md](PLAN.md).
 
 | | |
 | --- | --- |
-| **Current step** | 2.6 – `ui/button.py`, `ui/text_input.py` |
-| **Status** | Not started. 2.2–2.5 code done; their tests (2-T1 onwards), screenshots and notes deferred to 2.9 (student's choice) |
-| **Next step** | 2.7 – `screens/login.py` (real login screen) |
+| **Current step** | 2.7 – `screens/login.py` (real login screen) |
+| **Status** | Not started. 2.2–2.6 code done; their tests (2-T1 onwards), screenshots and notes deferred to 2.9 (student's choice) |
+| **Next step** | 2.8 – `sprites/character.py`, `screens/loading.py`, placeholder `screens/main_menu.py` |
 | **Last updated** | 2026-12-16 |
 | **Testing** | Manual only – see `docs/regression_checklist.md` |
 
@@ -21,6 +21,7 @@ Newest first. One row per working session.
 
 | Date | PC | Steps worked on | What happened / notes |
 | --- | --- | --- | --- |
+| 2026-12-16 | – | 2.6 | `Button` and `TextInput` done, tried on the temporary login screen. Works: hover, left click once, fast double click counts once (cooldown), right click and drag-off ignored, typing capped at 20, Backspace, click outside unfocuses, typing ignored when unfocused, password shows `*`. Game runs with no errors. Several failures (see table). Widgets use `handleEvents` to match `Screen`. |
 | 2026-12-16 | – | 2.5 | Demo data cut to 1 teacher + 2 students (see Decisions). `auth.py` and `seed.py` done after 3 review rounds. Checked: right/wrong password, NOCASE, spaces stripped, unknown user gives same message, empty fields, lockout after 3 then 'Try again in 30s', unlock after the time, `validatePassword` boundaries (7/8/20/21 chars, no letter, no number), alex and maya hashes differ and never contain the password. Seed runs once only. |
 | 2026-12-15 | – | 2.1, 2.2, 2.3 | `PIXEL_SCALE` fixed to 4, so 2.1 done. 2.2: `screen.py`, `game.py`, `main.py` and temporary `screens/login.py` written; `game.py` took 5 review rounds (see Failures). 2.3: `error_log.py` and `assets.py` done after 5 review rounds; every Assets method checked (real/missing image, frames, missing frames, sound, missing sound, font, caching) and error_log.txt gets one line per missing file. 2.4: `database.py` done (seed moved to 2.5); every constraint checked (UNIQUE, CHECK, FK, NOCASE) and lockout columns update correctly; Game creates `data/typequest.db`. Evidence for Iteration 2 deferred to 2.9. |
 | 2026-12-14 | – | 0.1, 0.2 | Folders, `.gitignore`, `requirements.txt`, venv made. Assets and content files copied (checked). Two 0.1 fixes found and fixed (see Failures). 0.1 done. 0.3 done: report sections 1–1.5 and 2 written (new document). 0.4 committed and pushed (b18d5cd). Tidy-up commits: `.gitkeep` added to `data/` and `evidence/`. Still to fix: old example .docx still tracked; `regression_checklist.md` is in the root, should be in `docs/`. Started 2.1. 2.1 committed (be50247) but `PIXEL_SCALE` must change 3 → 4 (backgrounds are 320 × 180). Old .docx no longer tracked. 2.2 spec given. |
@@ -42,7 +43,7 @@ Tick a step only when its code works and its manual tests pass. Tick the "Report
 - [x] 2.3 `core/error_log.py`, `core/assets.py`
 - [x] 2.4 `database/database.py` (Schools, Classes, Users), `database/seed.py`
 - [x] 2.5 `logic/auth.py` (checked by hand), `database/seed.py`
-- [ ] 2.6 `ui/button.py`, `ui/text_input.py`
+- [x] 2.6 `ui/button.py`, `ui/text_input.py`
 - [ ] 2.7 `screens/login.py`
 - [ ] 2.8 `sprites/character.py`, `screens/loading.py`, placeholder `screens/main_menu.py`
 - [ ] 2.9 Manual tests 8–12 + screenshots
@@ -152,7 +153,7 @@ Write these down as they happen. Each one goes into that iteration's "Failures a
 | 2 | Game ran at the wrong speed / `dt` far too big | `clock.tick()` called twice a frame, result in milliseconds | One `tick(FPS)` at the top of the loop, divided by 1000 for seconds | Yes |
 | 2 | `TypeError` when changing screen | Called the whole `screenClasses` dictionary instead of one class | `self.screenClasses[name](self)` | Yes |
 | 2 | Esc did nothing while a screen was showing | Esc check came after the screen `elif`, so never reached | Esc check moved before the overlay / screen checks | Yes |
-| 2 | Esc would crash with `pygame.error: display Surface quit` | `quit()` called `pygame.quit()` mid-frame, then `draw()` used the closed window | `quit()` only sets `running = False`; `pygame.quit()` runs once after the loop | Run test still to do |
+| 2 | Esc would crash with `pygame.error: display Surface quit` | `quit()` called `pygame.quit()` mid-frame, then `draw()` used the closed window | `quit()` only sets `running = False`; `pygame.quit()` runs once after the loop | Yes – game opens to the login screen |
 | 2 | `AttributeError: module 'datetime' has no attribute 'now'` | `import datetime` imports the module; `now()` is on the `datetime` class inside it | `from datetime import datetime` | Yes |
 | 2 | `ImportError: cannot import name 'Assets' from 'assets'` | Import missing the folder name; the game runs from the project folder | `from core.assets import Assets` | Yes |
 | 2 | Images loaded from the wrong folder | Path not joined to the assets folder | `os.path.join(ASSETS_DIR, path)` | Yes |
@@ -167,3 +168,12 @@ Write these down as they happen. Each one goes into that iteration's "Failures a
 | 2 | `TypeError: '>' not supported between 'NoneType' and 'float'` on every login | `LockedUntil` is NULL for users never locked | `if user["LockedUntil"] is not None and ...` | Yes |
 | 2 | `IndexError: No item with that key` on login | Used column names `Password` and `ID`; table has `PasswordHash` and `UserID` | Correct column names | Yes |
 | 2 | Lockout after 5 tries instead of 3 | `MAX_LOGIN_ATTEMPTS = 5` redefined in `auth.py`, different from config | Deleted local constants, import from config; lengths and messages built from config too | Yes – locks on the 3rd try |
+| 2 | `TypeError: getFont() takes 2 positional arguments but 3 were given` – game closed straight away | Temporary `login.py` still called `getFont(None, 36)` from before `getFont` was changed to take only a size | `getFont(36)` | Yes – game opens to the login screen |
+| 2 | `NameError: TextInput` is not defined in `login.py` | Class used without importing it | `from ui.text_input import TextInput` | Yes |
+| 2 | `ModuleNotFoundError: No module named '_curses'` | VS Code auto-import added `from curses import COLORS` to `button.py` | `from config import COLORS, ...` | Yes |
+| 2 | Button font size 24 instead of 32 | Constants redefined in `button.py` / `text_input.py` with different values from config | Deleted local constants, import from config | Yes |
+| 2 | Button images would be pink placeholders | Paths started with `assets/`, but `getImage` already adds the assets folder | Paths start at `images/...` | Yes – no new lines in error log |
+| 2 | `ImportError: cannot import name 'TextInput'` | Class named `TextBox` | Renamed to `TextInput` | Yes |
+| 2 | Cursor drawn after the placeholder word in an empty box | Used the placeholder's rect for the cursor position | Cursor at `rect.x + INPUT_PADDING` when text is empty | Yes |
+| 2 | `TypeError: missing 'onClick'` | Button created with 4 arguments | Pass `self.sayHello` as 5th | Yes |
+| 2 | `AttributeError: 'Button' object has no attribute 'update'`; button did not react | `testButton.update(dt)` called, but `testButton.handleEvents(event)` missing | Button only in `handleEvents` and `draw` | Yes |

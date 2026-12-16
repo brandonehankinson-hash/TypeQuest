@@ -8,6 +8,11 @@ FULLSCREEN = False
 PIXEL_SCALE = 4
 SALT_BYTES = 16
 
+BUTTON_FONT_SIZE = 32
+INPUT_FONT_SIZE = 28
+INPUT_PADDING = 16          # gap between the box edge and the text
+CARET_BLINK_SECONDS = 0.5
+
 FPS = 60
 
 TITLE = "Type Quest"
