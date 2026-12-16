@@ -6,6 +6,7 @@ FULLSCREEN = False
 
 
 PIXEL_SCALE = 4
+SALT_BYTES = 16
 
 FPS = 60
 

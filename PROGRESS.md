@@ -7,10 +7,10 @@ The full plan for each step is in [PLAN.md](PLAN.md).
 
 | | |
 | --- | --- |
-| **Current step** | 2.5 – `logic/auth.py`, then `database/seed.py` |
-| **Status** | Spec given (2026-12-15). 2.2–2.4 code done; their tests (2-T1–2-T7), screenshots and notes deferred to 2.9 (student's choice) |
-| **Next step** | 2.6 – `ui/button.py`, `ui/text_input.py` |
-| **Last updated** | 2026-12-15 |
+| **Current step** | 2.6 – `ui/button.py`, `ui/text_input.py` |
+| **Status** | Not started. 2.2–2.5 code done; their tests (2-T1 onwards), screenshots and notes deferred to 2.9 (student's choice) |
+| **Next step** | 2.7 – `screens/login.py` (real login screen) |
+| **Last updated** | 2026-12-16 |
 | **Testing** | Manual only – see `docs/regression_checklist.md` |
 
 **Status values:** Not started · Stubbed (files and empty methods made) · Coding · Testing · Done
@@ -21,6 +21,7 @@ Newest first. One row per working session.
 
 | Date | PC | Steps worked on | What happened / notes |
 | --- | --- | --- | --- |
+| 2026-12-16 | – | 2.5 | Demo data cut to 1 teacher + 2 students (see Decisions). `auth.py` and `seed.py` done after 3 review rounds. Checked: right/wrong password, NOCASE, spaces stripped, unknown user gives same message, empty fields, lockout after 3 then 'Try again in 30s', unlock after the time, `validatePassword` boundaries (7/8/20/21 chars, no letter, no number), alex and maya hashes differ and never contain the password. Seed runs once only. |
 | 2026-12-15 | – | 2.1, 2.2, 2.3 | `PIXEL_SCALE` fixed to 4, so 2.1 done. 2.2: `screen.py`, `game.py`, `main.py` and temporary `screens/login.py` written; `game.py` took 5 review rounds (see Failures). 2.3: `error_log.py` and `assets.py` done after 5 review rounds; every Assets method checked (real/missing image, frames, missing frames, sound, missing sound, font, caching) and error_log.txt gets one line per missing file. 2.4: `database.py` done (seed moved to 2.5); every constraint checked (UNIQUE, CHECK, FK, NOCASE) and lockout columns update correctly; Game creates `data/typequest.db`. Evidence for Iteration 2 deferred to 2.9. |
 | 2026-12-14 | – | 0.1, 0.2 | Folders, `.gitignore`, `requirements.txt`, venv made. Assets and content files copied (checked). Two 0.1 fixes found and fixed (see Failures). 0.1 done. 0.3 done: report sections 1–1.5 and 2 written (new document). 0.4 committed and pushed (b18d5cd). Tidy-up commits: `.gitkeep` added to `data/` and `evidence/`. Still to fix: old example .docx still tracked; `regression_checklist.md` is in the root, should be in `docs/`. Started 2.1. 2.1 committed (be50247) but `PIXEL_SCALE` must change 3 → 4 (backgrounds are 320 × 180). Old .docx no longer tracked. 2.2 spec given. |
 | 2026-12-13 | – | Planning | PLAN.md and PROGRESS.md created |
@@ -40,7 +41,7 @@ Tick a step only when its code works and its manual tests pass. Tick the "Report
 - [x] 2.2 `core/screen.py`, `core/game.py`, `main.py` (empty window opens)
 - [x] 2.3 `core/error_log.py`, `core/assets.py`
 - [x] 2.4 `database/database.py` (Schools, Classes, Users), `database/seed.py`
-- [ ] 2.5 `logic/auth.py` (checked by hand)
+- [x] 2.5 `logic/auth.py` (checked by hand), `database/seed.py`
 - [ ] 2.6 `ui/button.py`, `ui/text_input.py`
 - [ ] 2.7 `screens/login.py`
 - [ ] 2.8 `sprites/character.py`, `screens/loading.py`, placeholder `screens/main_menu.py`
@@ -125,6 +126,7 @@ Record anything we decide that differs from PLAN.md, so it is not forgotten on a
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 2026-12-16 | Seed only 1 school, 1 class (7A), 1 teacher (`mrwheeler` / `Teacher123`) and 2 students in 7A (`alex` and `maya`, both `Quest123`) – not the 9 demo students | Student's choice: less to write. Later tests that need more students (leaderboard ties in It6, sorting and empty class in It8, other-school checks) – add those students by hand in DB Browser or through Manage Students when that step comes, and say so in the report |
 | 2026-12-13 | Passwords hashed with `hashlib` (salted SHA-256), not bcrypt | No extra install on school PCs |
 | 2026-12-14 | Write a new Implementation document from scratch, not edit the example one | Student's choice; the example document is kept for reference only. Same section numbers (1–13, Appendix A/B) so PLAN.md still matches |
 | 2026-12-14 | Python 3.11.9 in the venv | Version installed on this PC; report 1.2 says 3.11, not 3.8 |
@@ -160,3 +162,8 @@ Write these down as they happen. Each one goes into that iteration's "Failures a
 | 2 | Nothing written to `error_log.txt`; then `TypeError` / `AttributeError` | A local `logError` method that only printed (no `self`), then old `self.logError` calls left after it was deleted | Deleted the method, call the imported `logError("Missing image: " + path)` | Yes |
 | 2 | `ImportError: cannot import name 'PLACEHOLDER_SIZE' from 'config'` | Constants used in `assets.py` but never added to config | Added `PLACEHOLDER_SIZE` and `FONT_NAME` to config.py | Yes |
 | 2 | `database/database.py` not found | File saved as `databasy.py` (typo) | Renamed the file and fixed the import in `game.py` | Yes – game creates `data/typequest.db` |
+| 2 | Seed file named `test.py` | Naming slip | Renamed to `database/seed.py`, import in `game.py` fixed | Yes |
+| 2 | Students seeded with no class (ClassID NULL) | `classId` not passed to `addUser` | Pass `classId` as 6th argument | Yes – both in 7A |
+| 2 | `TypeError: '>' not supported between 'NoneType' and 'float'` on every login | `LockedUntil` is NULL for users never locked | `if user["LockedUntil"] is not None and ...` | Yes |
+| 2 | `IndexError: No item with that key` on login | Used column names `Password` and `ID`; table has `PasswordHash` and `UserID` | Correct column names | Yes |
+| 2 | Lockout after 5 tries instead of 3 | `MAX_LOGIN_ATTEMPTS = 5` redefined in `auth.py`, different from config | Deleted local constants, import from config; lengths and messages built from config too | Yes – locks on the 3rd try |

@@ -2,6 +2,7 @@ from core.assets import Assets #added after creating assets.py
 import pygame
 from config import COLORS, DATABASE_PATH, FPS, SCREEN_HEIGHT, SCREEN_WIDTH, TITLE, FULLSCREEN
 from database.database import Database
+from database.seed import seedDemoData
 
 
 
@@ -14,6 +15,7 @@ class Game:
         pygame.display.set_caption(TITLE)
 
         self.database = Database(DATABASE_PATH)
+        seedDemoData(self.database)
         self.window = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT),flags)
         self.clock = pygame.time.Clock()
         self.running = True
