@@ -8,7 +8,7 @@ The full plan for each step is in [PLAN.md](PLAN.md).
 | | |
 | --- | --- |
 | **Current step** | 2.7 – `screens/login.py` (real login screen) |
-| **Status** | Not started. 2.2–2.6 code done; their tests (2-T1 onwards), screenshots and notes deferred to 2.9 (student's choice) |
+| **Status** | Spec given (2026-12-16). 2.2–2.6 code done; their tests (2-T1 onwards), screenshots and notes deferred to 2.9 (student's choice) |
 | **Next step** | 2.8 – `sprites/character.py`, `screens/loading.py`, placeholder `screens/main_menu.py` |
 | **Last updated** | 2026-12-16 |
 | **Testing** | Manual only – see `docs/regression_checklist.md` |

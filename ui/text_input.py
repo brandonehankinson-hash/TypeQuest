@@ -1,7 +1,14 @@
 
 import pygame
+from pygame import surface
 
-from config import COLORS, CARET_BLINK_SECONDS, INPUT_PADDING, INPUT_FONT_SIZE
+from config import (
+    COLORS,
+    CARET_BLINK_SECONDS,
+    INPUT_PADDING,
+    INPUT_FONT_SIZE,
+    INPUT_BORDER_WIDTH
+)
 
 
 class TextInput:
@@ -19,15 +26,14 @@ class TextInput:
         self.caretTimer = 0
         self.caretVisible = True
 
-        size = self.rect.size
+    def drawFrame(self, surface, rect, colour):
+        W = INPUT_BORDER_WIDTH
+        pygame.draw.rect(surface, COLORS["INPUT_FILL"], rect.inflate(-2 * W, -2 * W))
+        pygame.draw.rect(surface, colour, (rect.x + W, rect.y, rect.width - 2 * W, W))
+        pygame.draw.rect(surface, colour, (rect.x + W, rect.bottom - W, rect.width - 2 * W, W))
+        pygame.draw.rect(surface, colour, (rect.x, rect.y + W, W, rect.height - 2 * W))
+        pygame.draw.rect(surface, colour, (rect.right - W, rect.y + W, W, rect.height - 2 * W))
 
-        self.normalImage = pygame.transform.scale(
-            game.assets.getImage("images/ui/text_box.png"), size
-        )
-
-        self.focusedImage = pygame.transform.scale(
-            game.assets.getImage("images/ui/text_box_focused.png"), size
-        )
 
     def handleEvents(self, event):
 
@@ -46,6 +52,7 @@ class TextInput:
                 self.text = self.text[:-1]
 
     def update(self, dt):
+
         if self.isFocused:
             self.caretTimer += dt
 
@@ -57,18 +64,22 @@ class TextInput:
 
     def draw(self, surface):
 
-        if self.isFocused:
-            image = self.focusedImage
-        else:
-            image = self.normalImage
+        self.drawFrame(surface, self.rect.move(INPUT_BORDER_WIDTH, INPUT_BORDER_WIDTH),
+            COLORS["INPUT_SHADOW"])
 
-        surface.blit(image, self.rect)
+        if self.isFocused:
+            borderColour = COLORS["GOLD"]
+        else:
+            borderColour = COLORS["INPUT_BORDER"]
+
+        self.drawFrame(surface, self.rect, borderColour)
+        
 
         font = self.game.assets.getFont(INPUT_FONT_SIZE)
 
         if not self.text:
             displayText = self.placeholder
-            colour = COLORS["GREY"]
+            colour = COLORS["LIGHT_GREY"]
         elif self.isPassword:
             displayText = "*" * len(self.text)
             colour = COLORS["WHITE"]
@@ -85,10 +96,10 @@ class TextInput:
         surface.blit(label, textRect)
 
         if self.isFocused and self.caretVisible:
-            caretX = textRect.right + 2
-        else:
-            caretX = self.rect.x + INPUT_PADDING
-        
+            if self.text:
+                caretX = textRect.right + 2
+            else:
+                caretX = self.rect.x + INPUT_PADDING
 
             pygame.draw.line(
                 surface,

@@ -10,14 +10,17 @@ SALT_BYTES = 16
 
 BUTTON_FONT_SIZE = 32
 INPUT_FONT_SIZE = 28
-INPUT_PADDING = 16          # gap between the box edge and the text
+INPUT_PADDING = 20       # gap between the box edge and the text
 CARET_BLINK_SECONDS = 0.5
+INPUT_BORDER_WIDTH = 4
+
 
 FPS = 60
 
 TITLE = "Type Quest"
 
 COLORS = {
+    "INPUT_SHADOW": (10, 6, 18),
     "BACKGROUND": (34, 22, 56),
     "BLACK": (0, 0, 0),
     "WHITE": (255, 255, 255),
@@ -39,7 +42,10 @@ COLORS = {
     "BROWN": (165, 42, 42),
     "LIGHT_GREY": (211, 211, 211),
     "DARK_GREEN": (0, 100, 0),
-    "LIGHT_GREEN": (144, 238, 144), }
+    "LIGHT_GREEN": (144, 238, 144), 
+    "INPUT_FILL": (18, 10, 30),
+    "INPUT_BORDER": (150, 110, 220),
+    }
 
 # Folders
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
