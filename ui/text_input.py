@@ -1,6 +1,5 @@
 
 import pygame
-from pygame import surface
 
 from config import (
     COLORS,

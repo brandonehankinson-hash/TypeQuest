@@ -1,9 +1,5 @@
-
-
-from core import game
 from logic.auth import AuthService
 from ui.text_input import TextInput
-
 import pygame
 from config import PASSWORD_MAX_LENGTH, USERNAME_MAX_LENGTH,COLORS,SCREEN_WIDTH,SCREEN_HEIGHT
 from core.screen import Screen
@@ -29,6 +25,7 @@ class LoginScreen(Screen):
         super().__init__(game)
 
         self.auth = AuthService(game.database)
+        self.titleImage = game.assets.getImage("images/ui/title.png")
 
         self.nameBox = TextInput(
             game, (BOX_X, NAME_BOX_Y, BOX_WIDTH, BOX_HEIGHT), "Username", USERNAME_MAX_LENGTH
@@ -49,7 +46,6 @@ class LoginScreen(Screen):
         self.message = ""
         self.messageColour = COLORS["RED"]
 
-        self.titleImage = game.assets.getImage("images/ui/title.png")
 
         self.nameBox.isFocused = True
 
@@ -68,7 +64,7 @@ class LoginScreen(Screen):
 
         else:
             self.game.currentUser = user
-            self.messageColour = COLORS["GREEN"]
+            self.game.changeScreen("loading")
 
     def switchFocus(self):
 

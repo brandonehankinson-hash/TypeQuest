@@ -7,10 +7,10 @@ The full plan for each step is in [PLAN.md](PLAN.md).
 
 | | |
 | --- | --- |
-| **Current step** | 2.7 – `screens/login.py` (real login screen) |
-| **Status** | Spec given (2026-12-16). 2.2–2.6 code done; their tests (2-T1 onwards), screenshots and notes deferred to 2.9 (student's choice) |
-| **Next step** | 2.8 – `sprites/character.py`, `screens/loading.py`, placeholder `screens/main_menu.py` |
-| **Last updated** | 2026-12-16 |
+| **Current step** | 2.9 – Iteration 2 testing, screenshots and report section 3 |
+| **Status** | Not started. All Iteration 2 code (2.1–2.8) done; their tests (2-T1 onwards), screenshots and notes deferred to 2.9 (student's choice) |
+| **Next step** | 3.1 – `core/audio.py` |
+| **Last updated** | 2026-12-19 |
 | **Testing** | Manual only – see `docs/regression_checklist.md` |
 
 **Status values:** Not started · Stubbed (files and empty methods made) · Coding · Testing · Done
@@ -21,6 +21,8 @@ Newest first. One row per working session.
 
 | Date | PC | Steps worked on | What happened / notes |
 | --- | --- | --- | --- |
+| 2026-12-19 | – | 2.8 | `Character`, `LoadingScreen` and placeholder `MainMenuScreen` done; added to `SCREENS`; login now goes to loading. Checked: alex and mrwheeler both go Login → Loading (about 1.5 s, knight runs from the left to the right of the bar) → Main Menu showing "Welcome, <first name>". Tip given: turn off Pylance auto-import completions (7 unwanted imports so far). |
+| 2026-12-18 | – | 2.7 | Real login screen done: title, 2 boxes, Log In button, red/green message, Tab and Enter (Enter uses the button cooldown). All login cases checked. Text boxes redesigned (see Decisions and Failures): drawn in code with cut-off corners, pixel shadow and a gold border when focused. Tidy-up left: 2 unused auto-imports. |
 | 2026-12-16 | – | 2.6 | `Button` and `TextInput` done, tried on the temporary login screen. Works: hover, left click once, fast double click counts once (cooldown), right click and drag-off ignored, typing capped at 20, Backspace, click outside unfocuses, typing ignored when unfocused, password shows `*`. Game runs with no errors. Several failures (see table). Widgets use `handleEvents` to match `Screen`. |
 | 2026-12-16 | – | 2.5 | Demo data cut to 1 teacher + 2 students (see Decisions). `auth.py` and `seed.py` done after 3 review rounds. Checked: right/wrong password, NOCASE, spaces stripped, unknown user gives same message, empty fields, lockout after 3 then 'Try again in 30s', unlock after the time, `validatePassword` boundaries (7/8/20/21 chars, no letter, no number), alex and maya hashes differ and never contain the password. Seed runs once only. |
 | 2026-12-15 | – | 2.1, 2.2, 2.3 | `PIXEL_SCALE` fixed to 4, so 2.1 done. 2.2: `screen.py`, `game.py`, `main.py` and temporary `screens/login.py` written; `game.py` took 5 review rounds (see Failures). 2.3: `error_log.py` and `assets.py` done after 5 review rounds; every Assets method checked (real/missing image, frames, missing frames, sound, missing sound, font, caching) and error_log.txt gets one line per missing file. 2.4: `database.py` done (seed moved to 2.5); every constraint checked (UNIQUE, CHECK, FK, NOCASE) and lockout columns update correctly; Game creates `data/typequest.db`. Evidence for Iteration 2 deferred to 2.9. |
@@ -44,8 +46,8 @@ Tick a step only when its code works and its manual tests pass. Tick the "Report
 - [x] 2.4 `database/database.py` (Schools, Classes, Users), `database/seed.py`
 - [x] 2.5 `logic/auth.py` (checked by hand), `database/seed.py`
 - [x] 2.6 `ui/button.py`, `ui/text_input.py`
-- [ ] 2.7 `screens/login.py`
-- [ ] 2.8 `sprites/character.py`, `screens/loading.py`, placeholder `screens/main_menu.py`
+- [x] 2.7 `screens/login.py`
+- [x] 2.8 `sprites/character.py`, `screens/loading.py`, placeholder `screens/main_menu.py`
 - [ ] 2.9 Manual tests 8–12 + screenshots
 - [ ] Report section 3 · Commit
 
@@ -128,6 +130,7 @@ Record anything we decide that differs from PLAN.md, so it is not forgotten on a
 | Date | Decision | Why |
 | --- | --- | --- |
 | 2026-12-16 | Seed only 1 school, 1 class (7A), 1 teacher (`mrwheeler` / `Teacher123`) and 2 students in 7A (`alex` and `maya`, both `Quest123`) – not the 9 demo students | Student's choice: less to write. Later tests that need more students (leaderboard ties in It6, sorting and empty class in It8, other-school checks) – add those students by hand in DB Browser or through Manage Students when that step comes, and say so in the report |
+| 2026-12-18 | Text boxes drawn with `pygame.draw.rect` (cut-off corners, pixel shadow, gold border when focused) instead of stretching `text_box.png` | The 24 × 12 image stretched to 440 × 56 gave 55 px thick sides and a dark area smaller than the text. Rounded corners tried first; student wanted a more pixel-art look. Before/after screenshots for the report |
 | 2026-12-13 | Passwords hashed with `hashlib` (salted SHA-256), not bcrypt | No extra install on school PCs |
 | 2026-12-14 | Write a new Implementation document from scratch, not edit the example one | Student's choice; the example document is kept for reference only. Same section numbers (1–13, Appendix A/B) so PLAN.md still matches |
 | 2026-12-14 | Python 3.11.9 in the venv | Version installed on this PC; report 1.2 says 3.11, not 3.8 |
@@ -177,3 +180,14 @@ Write these down as they happen. Each one goes into that iteration's "Failures a
 | 2 | Cursor drawn after the placeholder word in an empty box | Used the placeholder's rect for the cursor position | Cursor at `rect.x + INPUT_PADDING` when text is empty | Yes |
 | 2 | `TypeError: missing 'onClick'` | Button created with 4 arguments | Pass `self.sayHello` as 5th | Yes |
 | 2 | `AttributeError: 'Button' object has no attribute 'update'`; button did not react | `testButton.update(dt)` called, but `testButton.handleEvents(event)` missing | Button only in `handleEvents` and `draw` | Yes |
+| 2 | `TypeError: missing 'placeholder' and 'maxLength'` | When the box numbers were swapped for constants, the arguments after the rectangle were deleted too | Put the placeholder, max length and `True` back after the rectangle | Yes |
+| 2 | Text sat on the box border and spilled over it | Tiny `text_box.png` stretched unevenly (18× wide, 4.7× high) | Boxes drawn in code (see Decisions) | Yes – before/after screenshots |
+| 2 | `KeyError: 'INPUT_FILL'` | New colours used but not added to the `COLORS` dictionary | Added `INPUT_FILL`, `INPUT_BORDER`, `INPUT_SHADOW` to `COLORS` | Yes |
+| 2 | Cursor blinked in the box not being typed in, and never in the focused one | Wrong indentation: `else` belonged to the outer `if`, and `draw.line` was inside the `else` | Nested `if` inside the focused check, `draw.line` lined up with the inner `if` | Yes |
+| 2 | Box still rounded with no fill, so the shadow showed as an outline | `drawFrame` was still one rounded outline | `drawFrame` draws a fill plus 4 border strips that stop short of the corners | Yes |
+| 2 | `KeyError` for `BAR_BACKGROUND` / `BAR_FILL` | Colours used but not in `COLORS` | Reused `INPUT_FILL` and `INPUT_BORDER` | Yes |
+| 2 | `AttributeError: 'Game' object has no attribute 'font'`, then `TypeError` in `getFont` | Fonts come from Assets; old 2-argument `getFont(path, size)` call used again | `self.game.assets.getFont(SIZE)` | Yes |
+| 2 | Unwanted imports (`numpy`, `email.mime`, `pygame.font`, `core.game`) | VS Code auto-import completions | Deleted; setting turned off | Yes |
+| 2 | `NameError: WELCOME_FONT_SIZE` | Constant used but not defined | Added at the top of `main_menu.py` | Yes |
+| 2 | `AttributeError: 'LoginScreen' object has no attribute 'titleImage'` | Deleting the unused `from core import game` import also deleted the line that loads the title (it uses the `game` parameter) | Line put back in `__init__` | Yes |
+| 2 | `TypeError: argument 1 must be Surface, not Rect` | `blit` given only the rect | `blit(image, rect)` | Yes – "Welcome, Alex" shown |
